@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cashflow">
+  <rect width="64" height="64" fill="#2563EB"/>
+  <path d="M22 12v28" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M12 22l10-10 10 10" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M42 52V24" stroke="#BFDBFE" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M32 42l10 10 10-10" stroke="#BFDBFE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
