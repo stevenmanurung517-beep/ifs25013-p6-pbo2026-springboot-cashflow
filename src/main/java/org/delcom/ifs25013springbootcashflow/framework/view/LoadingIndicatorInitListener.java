@@ -3,13 +3,20 @@ package org.delcom.ifs25013springbootcashflow.framework.view;
 import com.vaadin.flow.component.page.LoadingIndicatorConfiguration;
 import com.vaadin.flow.server.ServiceInitEvent;
 import com.vaadin.flow.server.VaadinServiceInitListener;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Component;
 
 /**
- * Konfigurasi indikator loading global untuk tindakan yang memerlukan waktu tunggu.
+ * Konfigurasi global: indikator loading serta dasar aksesibilitas dan SEO
+ * pada dokumen HTML awal (judul, deskripsi, landmark main, dan heading).
  */
 @Component
 public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
+
+    private static final String APP_TITLE = "Cashflow";
+    private static final String APP_DESCRIPTION =
+            "Cashflow adalah aplikasi pencatatan pemasukan dan pengeluaran dengan analisis keuangan berbasis AI.";
 
     @Override
     public void serviceInit(ServiceInitEvent event) {
@@ -20,6 +27,31 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
             conf.setSecondDelay(600);
             conf.setThirdDelay(1500);
         });
-    }
+
+        event.addIndexHtmlRequestListener(response -> {
+            Document document = response.getDocument();
+            Element head = document.head();
+            if (head.getElementsByTag("title").isEmpty()) {
+                head.appendElement("title").text(APP_TITLE);
+            }
+            if (head.select("meta[name=description]").isEmpty()) {
+                head.appendElement("meta").attr("name", "description").attr("content", APP_DESCRIPTION);
+            }
+            Element html = document.selectFirst("html");
+if (html != null) {
+    html.attr("lang", "id");
 }
 
+            Element outlet = document.getElementById("outlet");
+            if (outlet != null && !"main".equals(outlet.parent() == null ? "" : outlet.parent().tagName())) {
+                Element main = new Element("main");
+                main.attr("style", "height:100%;width:100%");
+                outlet.replaceWith(main);
+                main.appendElement("h1")
+                        .attr("style", "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)")
+                        .text(APP_TITLE);
+                main.appendChild(outlet);
+            }
+        });
+    }
+}
