@@ -18,6 +18,32 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
     private static final String APP_DESCRIPTION =
             "Cashflow adalah aplikasi pencatatan pemasukan dan pengeluaran dengan analisis keuangan berbasis AI.";
 
+    private static final String LANDMARK_SCRIPT = """
+            (function () {
+              function fix(n) {
+                if (n.localName === 'vaadin-connection-indicator') {
+                  n.setAttribute('role', 'region');
+                  n.setAttribute('aria-label', 'Status koneksi');
+                  return true;
+                }
+                return false;
+              }
+              var found = false;
+              document.querySelectorAll('vaadin-connection-indicator').forEach(function (n) {
+                found = fix(n) || found;
+              });
+              if (found) { return; }
+              var observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (m) {
+                  m.addedNodes.forEach(function (n) {
+                    if (fix(n)) { observer.disconnect(); }
+                  });
+                });
+              });
+              observer.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+            """;
+
     @Override
     public void serviceInit(ServiceInitEvent event) {
         event.getSource().addUIInitListener(uiEvent -> {
@@ -37,10 +63,12 @@ public class LoadingIndicatorInitListener implements VaadinServiceInitListener {
             if (head.select("meta[name=description]").isEmpty()) {
                 head.appendElement("meta").attr("name", "description").attr("content", APP_DESCRIPTION);
             }
+            head.appendElement("script").appendText(LANDMARK_SCRIPT);
+
             Element html = document.selectFirst("html");
-if (html != null) {
-    html.attr("lang", "id");
-}
+            if (html != null) {
+                html.attr("lang", "id");
+            }
 
             Element outlet = document.getElementById("outlet");
             if (outlet != null && !"main".equals(outlet.parent() == null ? "" : outlet.parent().tagName())) {
